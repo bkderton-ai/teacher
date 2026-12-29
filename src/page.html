@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Помощник учителя</title>
+<meta name="description" content="Бесплатные задания с ответами для уроков: математика, физика, химия, биология, география, история, информатика.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d3fb8'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23ffe066' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*STYLE*/</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Помощник учителя</h1>
+<p>Выберите тему урока и получите готовые задания с ответами: тесты, вопросы и задачи. Их можно скопировать для учеников или вместе с ответами для себя.</p>
+</div></header>
+
+<main class="wrap">
+<form id="f" novalidate>
+<div class="row">
+<div><label for="subject">Предмет</label><select id="subject"></select></div>
+<div><label for="grade">Класс</label><select id="grade"></select></div>
+</div>
+<label for="topic">Тема урока</label>
+<select id="topic"></select>
+<p class="note" id="hint"></p>
+<fieldset>
+<legend>Типы заданий</legend>
+<div class="types" id="types"></div>
+</fieldset>
+<div class="row">
+<div><label for="count">Сколько заданий</label><input id="count" type="number" min="1" max="20" value="6"></div>
+<div><label for="level">Сложность</label><select id="level"></select></div>
+</div>
+<label for="lang">Язык заданий</label>
+<select id="lang"></select>
+<button class="go" id="go" type="submit">Создать задания</button>
+<p class="msg" id="msg" role="status"></p>
+</form>
+
+<section class="sheet" id="sheet" aria-label="Задания"></section>
+</main>
+<script>
+/*SCRIPT*/</script>
+</body>
+</html>

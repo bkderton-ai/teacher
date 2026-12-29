@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Помощник учителя</title>
+<meta name="description" content="Бесплатные задания с ответами для уроков: математика, физика, химия, биология, география, история, информатика.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d3fb8'/%3E%3Cpath d='M8 17l5 5 11-12' fill='none' stroke='%23ffe066' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf5,#0d1431);
+--grid:light-dark(#dfe6f3,#18224a);
+--ink:light-dark(#18203a,#eef1fb);
+--soft:light-dark(#5b6584,#a9b3d6);
+--blue:light-dark(#1d3fb8,#7d9bff);
+--on-blue:light-dark(#fff,#0d1431);
+--band:light-dark(#1d3fb8,#0a1028);
+--panel:light-dark(#ffffff,#141d42);
+--line:light-dark(#d6dcec,#2a376b);
+--red:light-dark(#d32a30,#ff6b6e);
+--hl:light-dark(#ffe066,#ffd84d)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+header{background:var(--band);color:#fff;padding:28px 0 30px;border-bottom:4px solid var(--red)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+h1{font:700 clamp(28px,5vw,48px)/1.05 Unbounded,sans-serif;margin:0 0 10px;overflow-wrap:break-word}
+header p{margin:0;max-width:62ch;font-size:17px;opacity:.92}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+main.wrap{padding-top:24px;padding-bottom:48px}
+form,.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+form{padding:20px}
+label,legend{display:block;font-weight:700;margin:14px 0 6px;padding:0}
+legend{margin-top:0}
+form>label:first-child{margin-top:0}
+fieldset{border:0;margin:14px 0 0;padding:0}
+input,select{width:100%;font:16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus-visible,select:focus-visible:focus-visible,button:focus-visible{outline:3px solid var(--hl);outline-offset:1px;border-color:var(--blue)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types label{margin:0;font-weight:600;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;background:var(--bg)}
+.types input,.tools input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--blue)}
+.types label:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+button{font:800 16px Nunito,system-ui,sans-serif;border:0;border-radius:10px;min-height:44px;padding:10px 18px;cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--blue) 12%,var(--panel))}
+button.go{width:100%;margin-top:18px;background:var(--blue);color:var(--on-blue);font-size:17px}
+button:disabled{opacity:.6;cursor:default}
+.msg{margin:10px 0 0;color:var(--red);font-weight:700}
+.msg:empty{display:none}
+.sheet{padding:22px 22px 22px 58px;position:relative;scroll-margin-top:12px}
+.sheet::before{content:"";position:absolute;left:40px;top:0;bottom:0;width:2px;background:var(--red);opacity:.7}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+h2{font:700 clamp(22px,3vw,30px)/1.15 Unbounded,sans-serif;margin:0;color:var(--blue);overflow-wrap:anywhere}
+.meta{color:var(--soft);margin:0 0 14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools label{margin:0;font-weight:600;display:flex;gap:8px;align-items:center;min-height:44px}
+.tasks{list-style:none;margin:0;padding:0;counter-reset:t}
+.tasks>li{counter-increment:t;border-top:1px dashed var(--line);padding:16px 0;position:relative}
+.tasks>li::before{content:counter(t);position:absolute;left:-32px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--hl);color:#18203a;font-weight:800;display:grid;place-items:center}
+.kind{display:inline-block;font-size:13px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.q{font-size:17px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+.opts{margin:0 0 8px;padding-left:24px;list-style:upper-alpha}
+.opts li{padding:2px 0}
+.ans{background:color-mix(in srgb,var(--hl) 28%,transparent);border-left:4px solid var(--hl);border-radius:6px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ans p{margin:4px 0 0;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.hide .ans{display:none}
+.act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.act button{font-size:14px;min-height:40px;padding:6px 12px;font-weight:700}
+.note{font-size:14px;color:var(--soft);margin:12px 0 0}
+.load{padding:40px 0;text-align:center;color:var(--soft);font-weight:700}
+@media(min-width:861px){form{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sheet{padding:18px 16px 18px 48px}.sheet::before{left:32px}.tasks>li::before{left:-30px}}
+.types label:has(input:disabled){opacity:.45;cursor:default}
+select:disabled{opacity:.55}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Помощник учителя</h1>
+<p>Выберите тему урока и получите готовые задания с ответами: тесты, вопросы и задачи. Их можно скопировать для учеников или вместе с ответами для себя.</p>
+</div></header>
+
+<main class="wrap">
+<form id="f" novalidate>
+<div class="row">
+<div><label for="subject">Предмет</label><select id="subject"></select></div>
+<div><label for="grade">Класс</label><select id="grade"></select></div>
+</div>
+<label for="topic">Тема урока</label>
+<select id="topic"></select>
+<p class="note" id="hint"></p>
+<fieldset>
+<legend>Типы заданий</legend>
+<div class="types" id="types"></div>
+</fieldset>
+<div class="row">
+<div><label for="count">Сколько заданий</label><input id="count" type="number" min="1" max="20" value="6"></div>
+<div><label for="level">Сложность</label><select id="level"></select></div>
+</div>
+<label for="lang">Язык заданий</label>
+<select id="lang"></select>
+<button class="go" id="go" type="submit">Создать задания</button>
+<p class="msg" id="msg" role="status"></p>
+</form>
+
+<section class="sheet" id="sheet" aria-label="Задания"></section>
+</main>
+<script>
+"use strict";
+{
+// Готовый банк. Строка темы: термин (ru|kk|en) | описание (ru|kk|en).
+// Строка с «?» в начале: открытый вопрос (ru|kk|en) | ответ (ru|kk|en).
+// Описания внутри одной темы не должны подходить к двум терминам сразу.
+const BANK = [
+{subject:"Естествознание",id:"nature",grades:[2,4],name:["Живая и неживая природа","Тірі және өлі табиғат","Living and non-living nature"],rows:`
+травоядные|шөпқоректілер|herbivores|животные, которые едят только растения|тек өсімдікпен қоректенетін жануарлар|animals that eat only plants
+хищники|жыртқыштар|predators|животные, которые охотятся на других животных|басқа жануарларды аулайтын жануарлар|animals that hunt other animals
+корень|тамыр|root|часть растения, которая впитывает воду из почвы|өсімдіктің топырақтан су сіңіретін бөлігі|the part of a plant that takes in water from the soil
+стебель|сабақ|stem|часть растения, которая держит листья и цветки|өсімдіктің жапырақтар мен гүлдерді ұстап тұратын бөлігі|the part of a plant that holds up leaves and flowers
+семя|тұқым|seed|из него вырастает новое растение|одан жаңа өсімдік өсіп шығады|a new plant grows from it
+насекомые|жәндіктер|insects|животные, у которых шесть ног|алты аяғы бар жануарлар|animals that have six legs
+рыбы|балықтар|fish|животные, которые живут в воде и дышат жабрами|суда тіршілік ететін және желбезекпен тыныс алатын жануарлар|animals that live in water and breathe with gills
+термометр|термометр|thermometer|прибор для измерения температуры|температураны өлшейтін құрал|a device for measuring temperature
+?Что нужно растению, чтобы расти?|Өсімдік өсуі үшін не қажет?|What does a plant need to grow?|Свет, вода, воздух и тепло.|Жарық, су, ауа және жылу.|Light, water, air and warmth.
+?Чем живая природа отличается от неживой?|Тірі табиғаттың өлі табиғаттан айырмашылығы неде?|How is living nature different from non-living nature?|Живые организмы дышат, питаются, растут и размножаются.|Тірі ағзалар тыныс алады, қоректенеді, өседі және көбейеді.|Living things breathe, feed, grow and reproduce.`},
+{subject:"Естествознание",id:"solar",grades:[4,6],name:["Солнечная система","Күн жүйесі","The Solar System"],rows:`
+Солнце|Күн|the Sun|звезда в центре нашей планетной системы|біздің планеталар жүйесінің ортасындағы жұлдыз|the star at the centre of our planetary system
+Меркурий|Меркурий|Mercury|самая маленькая планета, ближайшая к нашей звезде|жұлдызымызға ең жақын, ең кішкентай планета|the smallest planet, closest to our star
+Венера|Шолпан|Venus|самая горячая планета|ең ыстық планета|the hottest planet
+Земля|Жер|the Earth|планета, на которой есть жизнь|тіршілік бар планета|the planet that has life
+Марс|Марс|Mars|планета, которую называют красной|қызыл деп аталатын планета|the planet called the red one
+Юпитер|Юпитер|Jupiter|самая большая планета|ең үлкен планета|the largest planet
+Нептун|Нептун|Neptune|самая далёкая от нашей звезды планета|жұлдызымыздан ең алыс планета|the planet farthest from our star
+Луна|Ай|the Moon|естественный спутник нашей планеты|планетамыздың табиғи серігі|the natural satellite of our planet
+?Почему на Земле день сменяется ночью?|Жерде күн мен түн неліктен алмасады?|Why does day change to night on Earth?|Земля вращается вокруг своей оси и поворачивается к Солнцу то одной, то другой стороной.|Жер өз осінен айналып, Күнге бірде бір жағымен, бірде екінші жағымен бұрылады.|The Earth rotates on its axis, so different sides face the Sun in turn.
+?Почему Луна светит, хотя она не звезда?|Ай жұлдыз болмаса да, неліктен жарық көрінеді?|Why does the Moon shine although it is not a star?|Она отражает свет Солнца.|Ол Күн сәулесін шағылыстырады.|It reflects sunlight.`},
+{subject:"Биология",id:"cell",grades:[6,9],name:["Строение клетки","Жасушаның құрылысы","Cell structure"],rows:`
+ядро|ядро|nucleus|хранит наследственную информацию клетки|жасушаның тұқым қуалау ақпаратын сақтайды|stores the genetic information of the cell
+митохондрии|митохондриялар|mitochondria|вырабатывают энергию при клеточном дыхании|жасушалық тыныс алу кезінде энергия өндіреді|produce energy during cellular respiration
+рибосомы|рибосомалар|ribosomes|собирают белки|нәруыздарды құрастырады|build proteins
+хлоропласты|хлоропластар|chloroplasts|в них проходит фотосинтез|оларда фотосинтез жүреді|photosynthesis takes place in them
+клеточная мембрана|жасуша мембранасы|cell membrane|тонкая оболочка, которая регулирует поступление веществ|заттардың өтуін реттейтін жұқа қабықша|a thin layer that controls which substances pass through
+цитоплазма|цитоплазма|cytoplasm|полужидкая среда, в которой находятся органоиды|органоидтар орналасқан жартылай сұйық орта|the semi-fluid medium that contains the organelles
+клеточная стенка|жасуша қабырғасы|cell wall|у растений плотная наружная оболочка из целлюлозы|өсімдіктердегі целлюлозадан тұратын тығыз сыртқы қабат|in plants, the rigid outer layer made of cellulose
+лизосомы|лизосомалар|lysosomes|расщепляют вещества с помощью ферментов|заттарды ферменттердің көмегімен ыдыратады|break down substances using enzymes
+?Чем растительная клетка отличается от животной?|Өсімдік жасушасының жануар жасушасынан айырмашылығы неде?|How does a plant cell differ from an animal cell?|У растительной клетки есть клеточная стенка, хлоропласты и крупная вакуоль.|Өсімдік жасушасында жасуша қабырғасы, хлоропластар және ірі вакуоль болады.|A plant cell has a cell wall, chloroplasts and a large vacuole.
+?Почему в клетках мышц много митохондрий?|Бұлшықет жасушаларында митохондриялар неге көп?|Why do muscle cells have many mitochondria?|Мышцам нужно много энергии для сокращения.|Бұлшықеттің жиырылуына көп энергия қажет.|Muscles need a lot of energy to contract.`},
+{subject:"Биология",id:"photo",grades:[6,8],name:["Фотосинтез","Фотосинтез","Photosynthesis"],rows:`
+хлорофилл|хлорофилл|chlorophyll|зелёное вещество, которое поглощает свет|жарықты сіңіретін жасыл зат|the green substance that absorbs light
+кислород|оттегі|oxygen|газ, который растение выделяет на свету|өсімдік жарықта бөлетін газ|the gas a plant releases in the light
+углекислый газ|көмірқышқыл газы|carbon dioxide|газ, который растение берёт из воздуха для создания сахаров|өсімдік қант түзу үшін ауадан алатын газ|the gas a plant takes from the air to make sugars
+вода|су|water|вещество, которое поступает в лист из корней|жапыраққа тамырдан келетін зат|the substance that reaches the leaf from the roots
+глюкоза|глюкоза|glucose|сахар, который образуется в листьях|жапырақта түзілетін қант|the sugar that forms in the leaves
+устьица|лептесіктер|stomata|мелкие отверстия листа для обмена газов|жапырақтың газ алмасуға арналған ұсақ тесіктері|tiny openings in the leaf for gas exchange
+свет|жарық|light|источник энергии для этого процесса|осы үдерістің энергия көзі|the energy source for this process
+крахмал|крахмал|starch|запасное вещество, которое синеет от йода|йодтан көгеретін қор заты|a storage substance that turns blue-black with iodine
+?Почему листья большинства растений зелёные?|Көптеген өсімдіктердің жапырағы неге жасыл?|Why are the leaves of most plants green?|Хлорофилл отражает зелёный свет, а красный и синий поглощает.|Хлорофилл жасыл сәулені шағылыстырып, қызыл мен көкті сіңіреді.|Chlorophyll reflects green light and absorbs red and blue light.
+?Растение неделю стояло в тёмном шкафу и побледнело. Почему?|Өсімдік бір апта қараңғы шкафта тұрып, бозарып кетті. Неліктен?|A plant stood in a dark cupboard for a week and turned pale. Why?|Без света фотосинтез не идёт и хлорофилл не образуется.|Жарықсыз фотосинтез жүрмейді және хлорофилл түзілмейді.|Without light there is no photosynthesis and no chlorophyll forms.`},
+{subject:"Биология",id:"body",grades:[7,9],name:["Органы человека","Адам мүшелері","Human organs"],rows:`
+сердце|жүрек|heart|перекачивает кровь по сосудам|қанды тамырлар арқылы айдайды|pumps blood through the vessels
+лёгкие|өкпе|lungs|в них кровь насыщается кислородом|оларда қан оттегімен қанығады|blood takes up oxygen in them
+почки|бүйрек|kidneys|фильтруют кровь и образуют мочу|қанды сүзіп, несеп түзеді|filter the blood and form urine
+печень|бауыр|liver|вырабатывает жёлчь и обезвреживает яды|өт бөліп, уларды залалсыздандырады|produces bile and neutralises toxins
+желудок|асқазан|stomach|в нём пища смешивается с соляной кислотой|онда ас тұз қышқылымен араласады|food mixes with hydrochloric acid in it
+тонкий кишечник|аш ішек|small intestine|в нём всасывается большая часть питательных веществ|онда қоректік заттардың көп бөлігі сіңеді|most nutrients are absorbed in it
+головной мозг|ми|brain|главный орган нервной системы|жүйке жүйесінің басты мүшесі|the main organ of the nervous system
+кожа|тері|skin|самый большой по площади покров тела, защищающий его снаружи|денені сырттан қорғайтын ең үлкен жабын|the largest outer covering that protects the body
+?Почему во время бега сердце бьётся чаще?|Жүгіргенде жүрек неге жиі соғады?|Why does the heart beat faster when you run?|Мышцам нужно больше кислорода и питательных веществ, их приносит кровь.|Бұлшықеттерге қан жеткізетін оттегі мен қоректік заттар көбірек керек.|Muscles need more oxygen and nutrients, which the blood delivers.
+?Чем артерии отличаются от вен?|Артериялардың веналардан айырмашылығы неде?|How do arteries differ from veins?|Артерии несут кровь от сердца, а вены - к сердцу.|Артериялар қанды жүректен алып кетеді, ал веналар жүрекке әкеледі.|Arteries carry blood away from the heart, veins carry it to the heart.`},
+{subject:"Биология",id:"eco",grades:[6,10],name:["Экосистема","Экожүйе","Ecosystem"],rows:`
+продуценты|продуценттер|producers|организмы, которые создают органические вещества из неорганических|бейорганикалық заттардан органикалық зат түзетін ағзалар|organisms that make organic matter from inorganic substances
+консументы|консументтер|consumers|организмы, которые питаются другими организмами|басқа ағзалармен қоректенетін ағзалар|organisms that feed on other organisms
+редуценты|редуценттер|decomposers|организмы, которые разлагают мёртвые остатки|өлі қалдықтарды ыдырататын ағзалар|organisms that break down dead remains
+пищевая цепь|қоректік тізбек|food chain|последовательность, в которой энергия передаётся от одного организма к другому|энергияның бір ағзадан екіншісіне берілу реттілігі|a sequence in which energy passes from one organism to another
+популяция|популяция|population|особи одного вида, которые живут на одной территории|бір аумақта тіршілік ететін бір түрдің дарақтары|individuals of one species living in one area
+симбиоз|симбиоз|symbiosis|тесное совместное существование организмов разных видов|әртүрлі түр ағзаларының тығыз бірге тіршілік етуі|close living together of organisms of different species
+конкуренция|бәсекелестік|competition|борьба организмов за одни и те же ресурсы|ағзалардың бірдей ресурстар үшін күресі|a struggle between organisms for the same resources
+абиотические факторы|абиотикалық факторлар|abiotic factors|условия неживой природы: свет, температура, влажность|өлі табиғат жағдайлары: жарық, температура, ылғалдылық|non-living conditions: light, temperature, humidity
+?Что случится с травоядными, если исчезнут хищники?|Жыртқыштар жойылса, шөпқоректілерге не болады?|What will happen to herbivores if predators disappear?|Сначала их станет больше, затем им не хватит корма, и численность упадёт.|Алдымен олар көбейеді, кейін азық жетпей, саны азаяды.|Their numbers will first grow, then fall because food runs out.
+?Зачем в природе нужны грибы и бактерии?|Табиғатқа саңырауқұлақтар мен бактериялар не үшін қажет?|Why does nature need fungi and bacteria?|Многие из них разлагают остатки и возвращают вещества в почву.|Олардың көбі қалдықтарды ыдыратып, заттарды топыраққа қайтарады.|Many of them decompose remains and return substances to the soil.`},
+{subject:"География",id:"continents",grades:[5,7],name:["Материки и океаны","Материктер мен мұхиттар","Continents and oceans"],rows:`
+Евразия|Еуразия|Eurasia|самый большой материк|ең үлкен материк|the largest continent
+Африка|Африка|Africa|материк, на котором находится пустыня Сахара|Сахара шөлі орналасқан материк|the continent where the Sahara Desert is located
+Австралия|Аустралия|Australia|самый маленький материк|ең кіші материк|the smallest continent
+Антарктида|Антарктида|Antarctica|самый холодный материк, покрытый льдом|мұз басқан ең суық материк|the coldest continent, covered with ice
+Южная Америка|Оңтүстік Америка|South America|материк, где течёт река Амазонка|Амазонка өзені ағатын материк|the continent where the Amazon River flows
+Северная Америка|Солтүстік Америка|North America|материк, где находятся Великие озёра|Ұлы көлдер орналасқан материк|the continent where the Great Lakes are located
+Тихий океан|Тынық мұхит|the Pacific Ocean|самый большой и глубокий океан|ең үлкен әрі терең мұхит|the largest and deepest ocean
+Северный Ледовитый океан|Солтүстік Мұзды мұхит|the Arctic Ocean|самый маленький океан|ең кіші мұхит|the smallest ocean
+?Почему в Антарктиде почти нет постоянных жителей?|Антарктидада неліктен тұрақты тұрғындар жоқтың қасы?|Why does Antarctica have almost no permanent residents?|Там очень холодно, почти всё покрыто льдом и ничего нельзя вырастить.|Онда өте суық, жердің бәрін дерлік мұз басқан, егін өспейді.|It is extremely cold, almost all covered with ice, and nothing can be grown there.
+?Чем материк отличается от острова?|Материктің аралдан айырмашылығы неде?|How does a continent differ from an island?|Оба окружены водой, но материк намного больше.|Екеуі де сумен қоршалған, бірақ материк әлдеқайда үлкен.|Both are surrounded by water, but a continent is much larger.`},
+{subject:"География",id:"earth",grades:[5,8],name:["Оболочки Земли","Жер қабықтары","The Earth's spheres"],rows:`
+атмосфера|атмосфера|atmosphere|воздушная оболочка планеты|планетаның ауа қабығы|the layer of air around the planet
+гидросфера|гидросфера|hydrosphere|водная оболочка планеты|планетаның су қабығы|all the water of the planet
+литосфера|литосфера|lithosphere|твёрдая каменная оболочка планеты|планетаның қатты тас қабығы|the solid rocky shell of the planet
+биосфера|биосфера|biosphere|оболочка, населённая живыми организмами|тірі ағзалар мекендейтін қабық|the zone inhabited by living organisms
+мантия|мантия|mantle|слой между земной корой и ядром|жер қыртысы мен ядроның арасындағы қабат|the layer between the crust and the core
+магма|магма|magma|расплавленное вещество в глубине Земли|Жердің терең қойнауындағы балқыған зат|molten material deep inside the Earth
+землетрясение|жер сілкінісі|earthquake|подземные толчки и колебания земной поверхности|жерасты дүмпулері мен жер бетінің тербелісі|underground shocks and shaking of the ground
+выветривание|үгілу|weathering|разрушение горных пород под действием температуры, воды и организмов|тау жыныстарының температура, су және ағзалар әсерінен бұзылуы|the breakdown of rocks by temperature, water and organisms
+?Как вода совершает круговорот в природе?|Табиғатта су айналымы қалай жүреді?|How does the water cycle work?|Вода испаряется, образует облака, выпадает осадками и возвращается в водоёмы.|Су буланып, бұлт түзеді, жауын-шашын болып түсіп, су қоймаларына қайтады.|Water evaporates, forms clouds, falls as precipitation and returns to water bodies.
+?Почему часто происходят землетрясения на границах плит?|Плиталар шекарасында жер сілкінісі неге жиі болады?|Why are earthquakes common at plate boundaries?|Плиты движутся, напряжение накапливается и резко высвобождается.|Плиталар қозғалып, кернеу жиналады да, кенет босайды.|Plates move, stress builds up and is released suddenly.`},
+{subject:"География",id:"kzgeo",grades:[7,9],name:["География Казахстана","Қазақстан географиясы","Geography of Kazakhstan"],rows:`
+Астана|Астана|Astana|столица Казахстана|Қазақстанның елордасы|the capital of Kazakhstan
+Алматы|Алматы|Almaty|самый большой по населению город Казахстана|Қазақстанның халқы ең көп қаласы|the most populous city in Kazakhstan
+Балхаш|Балқаш|Lake Balkhash|озеро с пресной водой на западе и солёной на востоке|батысы тұщы, шығысы ащы көл|a lake with fresh water in the west and salty water in the east
+Каспийское море|Каспий теңізі|the Caspian Sea|крупнейшее в мире озеро на западе Казахстана|Қазақстанның батысындағы әлемдегі ең үлкен көл|the world's largest lake, in the west of Kazakhstan
+Аральское море|Арал теңізі|the Aral Sea|водоём, который сильно высох из-за забора воды из рек|өзен суын алу салдарынан қатты тартылған су айдыны|a water body that shrank badly because river water was diverted
+Хан-Тенгри|Хан Тәңірі|Khan Tengri|высочайшая вершина Казахстана|Қазақстанның ең биік шыңы|the highest peak in Kazakhstan
+Байконур|Байқоңыр|Baikonur|город рядом с первым в мире космодромом|әлемдегі алғашқы ғарыш айлағының жанындағы қала|the town next to the world's first spaceport
+Иртыш|Ертіс|the Irtysh|река, которая впадает в Обь|Об өзеніне құятын өзен|a river that flows into the Ob
+?Почему климат Казахстана резко континентальный?|Қазақстан климаты неге шұғыл континенттік?|Why is the climate of Kazakhstan sharply continental?|Страна лежит в глубине материка, далеко от океанов.|Ел материктің ішкі бөлігінде, мұхиттардан алыс орналасқан.|The country lies deep inside the continent, far from the oceans.
+?К чему привело высыхание Аральского моря?|Арал теңізінің тартылуы неге әкелді?|What did the drying of the Aral Sea lead to?|К солёным пылевым бурям, гибели рыбы и ухудшению здоровья людей.|Тұзды шаңды дауылдарға, балықтың қырылуына және халық денсаулығының нашарлауына.|To salty dust storms, loss of fish and worse health of local people.`},
+{subject:"История",id:"kzdates",grades:[5,11],name:["Даты истории Казахстана","Қазақстан тарихының даталары","Dates in the history of Kazakhstan"],rows:`
+1465 год|1465 жыл|1465|традиционная дата образования Казахского ханства|Қазақ хандығының құрылған дәстүрлі датасы|the traditional date of the founding of the Kazakh Khanate
+1723 год|1723 жыл|1723|начало «Годов великого бедствия» из-за нашествия джунгар|жоңғар шапқыншылығынан «Ақтабан шұбырынды» басталды|the start of the "Years of Great Disaster" caused by the Dzungar invasion
+1731 год|1731 жыл|1731|хан Абулхаир принял российское подданство|Әбілқайыр хан Ресей бодандығын қабылдады|Khan Abulkhair accepted Russian suzerainty
+1837 год|1837 жыл|1837|начало восстания Кенесары Касымова|Кенесары Қасымұлы көтерілісінің басталуы|the start of the uprising led by Kenesary Kasymov
+1916 год|1916 жыл|1916|восстание против призыва на тыловые работы|тыл жұмыстарына алуға қарсы көтеріліс|the uprising against conscription for labour behind the front
+1986 год|1986 жыл|1986|декабрьские выступления молодёжи в Алма-Ате|Алматыдағы жастардың Желтоқсан көтерілісі|the December youth protests in Alma-Ata
+1991 год|1991 жыл|1991|провозглашение независимости Казахстана|Қазақстан тәуелсіздігінің жариялануы|the declaration of independence of Kazakhstan
+1997 год|1997 жыл|1997|перенос столицы из Алматы в Акмолу|астананың Алматыдан Ақмолаға көшірілуі|the capital was moved from Almaty to Akmola
+?Почему образование Казахского ханства было важным событием?|Қазақ хандығының құрылуы неліктен маңызды оқиға болды?|Why was the founding of the Kazakh Khanate important?|Оно объединило казахские племена и помогло сложиться народу и государству.|Ол қазақ тайпаларын біріктіріп, халық пен мемлекеттің қалыптасуына ықпал етті.|It united the Kazakh tribes and helped the nation and the state take shape.
+?Назовите причины восстания 1916 года.|1916 жылғы көтерілістің себептерін атаңыз.|Name the causes of the 1916 uprising.|Призыв на тыловые работы, изъятие земель, рост налогов и повинностей.|Тыл жұмыстарына алу, жерді тартып алу, салық пен міндеткерліктің өсуі.|Labour conscription, seizure of land, growing taxes and duties.`},
+{subject:"История",id:"kzpeople",grades:[5,11],name:["Личности истории Казахстана","Қазақстан тарихындағы тұлғалар","People in the history of Kazakhstan"],rows:`
+Керей и Жанибек|Керей мен Жәнібек|Kerei and Zhanibek|основатели Казахского ханства|Қазақ хандығының негізін қалаушылар|the founders of the Kazakh Khanate
+Касым хан|Қасым хан|Kasym Khan|правитель, с которым связан свод законов «Қасқа жол»|«Қасқа жол» заңдар жинағымен байланысты билеуші|the ruler associated with the code of laws "Kaska Zhol"
+Тауке хан|Тәуке хан|Tauke Khan|правитель, при котором составлен свод законов «Жеті жарғы»|«Жеті жарғы» заңдар жинағы тұсында жасалған билеуші|the ruler under whom the code "Zhety Zhargy" was compiled
+Абылай хан|Абылай хан|Abylai Khan|хан XVIII века, который боролся с джунгарами и вёл переговоры с Россией и Китаем|жоңғарлармен күресіп, Ресеймен және Қытаймен келіссөз жүргізген XVIII ғасыр ханы|an 18th-century khan who fought the Dzungars and negotiated with Russia and China
+Абай Кунанбаев|Абай Құнанбайұлы|Abai Kunanbaev|поэт и мыслитель, автор «Слов назидания»|ақын әрі ойшыл, «Қара сөздердің» авторы|the poet and thinker who wrote the "Book of Words"
+Чокан Валиханов|Шоқан Уәлиханов|Shokan Walikhanov|учёный и путешественник XIX века, исследователь Кашгарии|XIX ғасырдағы ғалым әрі саяхатшы, Қашқарияны зерттеуші|a 19th-century scholar and traveller who explored Kashgaria
+Ахмет Байтурсынов|Ахмет Байтұрсынұлы|Akhmet Baitursynov|языковед, который реформировал казахскую письменность на основе арабской графики|араб графикасы негізінде қазақ жазуын реформалаған тіл маманы|the linguist who reformed Kazakh writing based on the Arabic script
+Каныш Сатпаев|Қаныш Сәтбаев|Kanysh Satpayev|геолог, первый президент Академии наук Казахской ССР|геолог, Қазақ КСР Ғылым академиясының тұңғыш президенті|the geologist who was the first president of the Kazakh SSR Academy of Sciences
+?Какое значение имел свод законов «Жеті жарғы»?|«Жеті жарғы» заңдар жинағының маңызы қандай болды?|What was the importance of the code "Zhety Zhargy"?|Он закрепил правовые нормы и укрепил единство ханства.|Ол құқықтық нормаларды бекітіп, хандықтың бірлігін нығайтты.|It set down legal norms and strengthened the unity of the khanate.
+?Чему учит Абай в «Словах назидания»?|Абай «Қара сөздерінде» неге үйретеді?|What does Abai teach in the "Book of Words"?|Стремиться к знаниям, трудиться и быть честным и человечным.|Білімге ұмтылуға, еңбек етуге, адал әрі адамгершілікті болуға.|To seek knowledge, work hard, and be honest and humane.`},
+{subject:"История",id:"ancient",grades:[5,6],name:["Древний мир","Ежелгі дүние","The ancient world"],rows:`
+фараон|перғауын|pharaoh|правитель Древнего Египта|Ежелгі Мысырдың билеушісі|the ruler of Ancient Egypt
+пирамида|пирамида|pyramid|каменная гробница египетских царей|Мысыр патшаларының тас қабірі|a stone tomb of Egyptian kings
+иероглифы|иероглифтер|hieroglyphs|знаки письма древних египтян|ежелгі мысырлықтардың жазу таңбалары|the writing signs of the ancient Egyptians
+папирус|папирус|papyrus|материал для письма из нильского тростника|Ніл қамысынан жасалған жазу материалы|a writing material made from a Nile reed
+полис|полис|polis|город-государство в Древней Греции|Ежелгі Грекиядағы қала-мемлекет|a city-state in Ancient Greece
+демократия|демократия|democracy|форма правления, при которой решения принимают граждане|шешімді азаматтар қабылдайтын басқару түрі|a form of government in which citizens make decisions
+гладиатор|гладиатор|gladiator|боец, который сражался на арене в Древнем Риме|Ежелгі Римде аренада шайқасқан жауынгер|a fighter who fought in the arena in Ancient Rome
+клинопись|сына жазу|cuneiform|письмо Месопотамии на глиняных табличках|Месопотамияның қыш тақтайшалардағы жазуы|the writing of Mesopotamia on clay tablets
+?Почему древние государства возникали у больших рек?|Ежелгі мемлекеттер неге ірі өзендердің бойында пайда болды?|Why did ancient states arise near large rivers?|Реки давали воду и плодородную почву, по ним было удобно перевозить грузы.|Өзендер су мен құнарлы топырақ берді, жүк тасуға қолайлы болды.|Rivers gave water and fertile soil and were convenient for transport.
+?Чем Афины отличались от Спарты?|Афинаның Спартадан айырмашылығы неде?|How did Athens differ from Sparta?|В Афинах развивались демократия и искусство, а Спарта была военным государством.|Афинада демократия мен өнер дамыды, ал Спарта әскери мемлекет болды.|Athens developed democracy and the arts, while Sparta was a military state.`},
+{subject:"Химия",id:"elements",grades:[7,9],name:["Знаки химических элементов","Химиялық элементтердің таңбалары","Symbols of chemical elements"],rows:`
+H|H|H|водород|сутек|hydrogen
+O|O|O|кислород|оттек|oxygen
+C|C|C|углерод|көміртек|carbon
+N|N|N|азот|азот|nitrogen
+Na|Na|Na|натрий|натрий|sodium
+K|K|K|калий|калий|potassium
+Fe|Fe|Fe|железо|темір|iron
+Cu|Cu|Cu|медь|мыс|copper
+Ag|Ag|Ag|серебро|күміс|silver
+Au|Au|Au|золото|алтын|gold
+S|S|S|сера|күкірт|sulfur
+P|P|P|фосфор|фосфор|phosphorus
+?Что показывает порядковый номер элемента?|Элементтің реттік нөмірі нені көрсетеді?|What does the atomic number of an element show?|Число протонов в ядре атома.|Атом ядросындағы протондар санын.|The number of protons in the nucleus.`},
+{subject:"Химия",id:"chembasics",grades:[7,9],name:["Основные понятия химии","Химияның негізгі ұғымдары","Basic concepts of chemistry"],rows:`
+протон|протон|proton|частица ядра с положительным зарядом|ядроның оң зарядты бөлшегі|a particle of the nucleus with a positive charge
+электрон|электрон|electron|частица с отрицательным зарядом|теріс зарядты бөлшек|a particle with a negative charge
+нейтрон|нейтрон|neutron|частица ядра без заряда|ядроның зарядсыз бөлшегі|a particle of the nucleus with no charge
+катализатор|катализатор|catalyst|вещество, которое ускоряет реакцию, но не расходуется|реакцияны жылдамдататын, бірақ жұмсалмайтын зат|a substance that speeds up a reaction but is not used up
+индикатор|индикатор|indicator|вещество, которое меняет цвет в кислоте или щёлочи|қышқылда немесе сілтіде түсін өзгертетін зат|a substance that changes colour in an acid or alkali
+раствор|ерітінді|solution|однородная смесь веществ, например солёная вода|заттардың біртекті қоспасы, мысалы тұзды су|a uniform mixture of substances, such as salt water
+моль|моль|mole|единица количества вещества|зат мөлшерінің бірлігі|the unit of amount of substance
+валентность|валенттілік|valency|способность атома образовывать определённое число связей|атомның белгілі бір байланыс санын түзу қабілеті|the ability of an atom to form a certain number of bonds
+?Чем физическое явление отличается от химического?|Физикалық құбылыстың химиялық құбылыстан айырмашылығы неде?|How does a physical change differ from a chemical one?|При химическом образуются новые вещества, при физическом - нет.|Химиялық құбылыста жаңа заттар түзіледі, физикалықта түзілмейді.|A chemical change forms new substances, a physical one does not.
+?Почему масса веществ при реакции сохраняется?|Реакция кезінде заттардың массасы неге сақталады?|Why is mass conserved in a chemical reaction?|Атомы не исчезают и не появляются, а только перегруппировываются.|Атомдар жойылмайды да, пайда болмайды да, тек қайта топтасады.|Atoms do not appear or disappear, they only rearrange.`},
+{subject:"Физика",id:"units",grades:[7,9],name:["Единицы измерения","Өлшем бірліктері","Units of measurement"],rows:`
+ньютон|ньютон|newton|единица силы|күштің бірлігі|the unit of force
+джоуль|джоуль|joule|единица энергии и работы|энергия мен жұмыстың бірлігі|the unit of energy and work
+ватт|ватт|watt|единица мощности|қуаттың бірлігі|the unit of power
+паскаль|паскаль|pascal|единица давления|қысымның бірлігі|the unit of pressure
+ампер|ампер|ampere|единица силы электрического тока|электр тогы күшінің бірлігі|the unit of electric current
+вольт|вольт|volt|единица электрического напряжения|электр кернеуінің бірлігі|the unit of electric potential difference
+ом|ом|ohm|единица электрического сопротивления|электр кедергісінің бірлігі|the unit of electrical resistance
+герц|герц|hertz|единица частоты|жиіліктің бірлігі|the unit of frequency
+?Почему в разных странах важно использовать одни и те же единицы?|Әртүрлі елдерде бірдей өлшем бірліктерін қолдану неге маңызды?|Why is it important for countries to use the same units?|Так измерения можно сравнивать без ошибок в науке, технике и торговле.|Сонда ғылымда, техникада және саудада өлшемдерді қатесіз салыстыруға болады.|Measurements can then be compared without mistakes in science, engineering and trade.`},
+{subject:"Физика",id:"phenomena",grades:[7,8],name:["Физические явления","Физикалық құбылыстар","Physical phenomena"],rows:`
+диффузия|диффузия|diffusion|самопроизвольное перемешивание частиц разных веществ|әртүрлі зат бөлшектерінің өздігінен араласуы|spontaneous mixing of particles of different substances
+инерция|инерция|inertia|сохранение скорости тела, когда на него не действуют другие тела|басқа денелер әсер етпегенде дене жылдамдығының сақталуы|keeping the same velocity when no other bodies act
+испарение|булану|evaporation|переход жидкости в пар с её поверхности|сұйықтықтың бетінен буға айналуы|the change of a liquid into vapour from its surface
+конденсация|конденсация|condensation|переход пара в жидкость|будың сұйыққа айналуы|the change of vapour into a liquid
+плавление|балқу|melting|переход твёрдого тела в жидкость|қатты дененің сұйыққа айналуы|the change of a solid into a liquid
+трение|үйкеліс|friction|взаимодействие, которое мешает движению соприкасающихся тел|жанасқан денелердің қозғалысына кедергі болатын әсерлесу|an interaction that opposes the motion of touching bodies
+теплопроводность|жылуөткізгіштік|thermal conduction|передача тепла от частицы к частице без переноса вещества|жылудың зат тасымалынсыз бөлшектен бөлшекке берілуі|heat transfer from particle to particle without moving matter
+конвекция|конвекция|convection|перенос тепла потоками жидкости или газа|жылудың сұйық немесе газ ағынымен тасымалдануы|heat transfer by flows of liquid or gas
+?Почему пассажира наклоняет вперёд, когда автобус резко тормозит?|Автобус кенет тежегенде жолаушы неге алға еңкейеді?|Why does a passenger lean forward when a bus brakes suddenly?|По инерции тело продолжает двигаться с прежней скоростью.|Инерция бойынша дене бұрынғы жылдамдықпен қозғала береді.|By inertia the body keeps moving at its previous speed.
+?Почему запах духов распространяется по комнате?|Иіссу иісі бөлмеге неге тарайды?|Why does the smell of perfume spread through a room?|Молекулы духов движутся и перемешиваются с молекулами воздуха.|Иіссу молекулалары қозғалып, ауа молекулаларымен араласады.|Perfume molecules move and mix with air molecules.`},
+{subject:"Информатика",id:"computer",grades:[5,8],name:["Устройство компьютера","Компьютердің құрылғысы","Computer hardware"],rows:`
+процессор|процессор|processor|выполняет команды программ и вычисления|бағдарлама командалары мен есептеулерді орындайды|carries out program instructions and calculations
+оперативная память|жедел жад|RAM|временно хранит данные работающих программ|жұмыс істеп тұрған бағдарламалардың деректерін уақытша сақтайды|temporarily stores data of running programs
+накопитель SSD|SSD жинақтаушы|SSD drive|хранит файлы и после выключения питания|файлдарды қуат өшкеннен кейін де сақтайды|keeps files even after the power is off
+видеокарта|бейнекарта|graphics card|создаёт изображение для вывода на экран|экранға шығаратын кескінді жасайды|creates the image shown on the screen
+материнская плата|аналық плата|motherboard|соединяет все части компьютера|компьютердің барлық бөлігін біріктіреді|connects all parts of the computer
+клавиатура|пернетақта|keyboard|устройство для ввода текста|мәтін енгізуге арналған құрылғы|a device for typing text
+принтер|принтер|printer|выводит документы на бумагу|құжаттарды қағазға шығарады|puts documents on paper
+микрофон|микрофон|microphone|устройство для ввода звука|дыбыс енгізуге арналған құрылғы|a device for sound input
+?Почему важно сохранять файл перед выключением компьютера?|Компьютерді өшірер алдында файлды сақтау неге маңызды?|Why is it important to save a file before turning the computer off?|Несохранённые данные находятся в оперативной памяти и исчезают без питания.|Сақталмаған деректер жедел жадта тұрады да, қуатсыз жойылады.|Unsaved data is in RAM and disappears without power.`},
+{subject:"Информатика",id:"internet",grades:[5,9],name:["Интернет и безопасность","Интернет және қауіпсіздік","Internet and safety"],rows:`
+браузер|браузер|browser|программа для просмотра сайтов|сайттарды қарауға арналған бағдарлама|a program for viewing websites
+пароль|құпиясөз|password|секретный набор символов для входа в аккаунт|аккаунтқа кіруге арналған құпия таңбалар жиыны|a secret set of characters for signing in to an account
+вирус|вирус|virus|вредоносная программа, которая может копировать себя|өзін көшіре алатын зиянды бағдарлама|a harmful program that can copy itself
+фишинг|фишинг|phishing|обман, при котором данные выманивают через поддельные письма и сайты|жалған хаттар мен сайттар арқылы деректерді алдап алу|a scam that steals data through fake emails and websites
+спам|спам|spam|массовая рассылка нежелательных сообщений|қажетсіз хабарламаларды жаппай тарату|mass sending of unwanted messages
+резервная копия|сақтық көшірме|backup|запасной экземпляр файлов на случай потери|жоғалған жағдайға арналған файлдардың қосымша данасы|a spare set of files kept in case of loss
+роутер|роутер|router|устройство, которое раздаёт сеть нескольким приборам|желіні бірнеше құрылғыға тарататын құрылғы|a device that shares a network between several gadgets
+гиперссылка|гиперсілтеме|hyperlink|элемент страницы, который при нажатии открывает другую страницу|басқанда басқа бетті ашатын бет элементі|a page element that opens another page when clicked
+?Каким должен быть надёжный пароль?|Сенімді құпиясөз қандай болуы керек?|What makes a password strong?|Длинным, своим для каждого сайта, без имени и даты рождения.|Ұзын, әр сайтқа бөлек, аты-жөнсіз және туған күнсіз.|It is long, different for each site, with no name or birth date.
+?Что делать, если незнакомец просит прислать код из СМС?|Бейтаныс адам СМС-тегі кодты жіберуді сұраса, не істеу керек?|What should you do if a stranger asks for a code from an SMS?|Не отправлять код, прекратить разговор и рассказать взрослым.|Кодты жібермеу, әңгімені тоқтату және үлкендерге айту.|Do not send it, stop the conversation and tell an adult.`},
+];
+
+// Составление заданий: шаблоны со случайными числами и задания из банка.
+const LANGS = {
+  ru: { name: "русский", answer: "Ответ", explain: "Пояснение", yes: "Верно", no: "Неверно" },
+  kk: { name: "казахский", answer: "Жауабы", explain: "Түсініктеме", yes: "Дұрыс", no: "Бұрыс" },
+  en: { name: "английский", answer: "Answer", explain: "Explanation", yes: "True", no: "False" },
+};
+const TYPES = {
+  test: "Тест с вариантами",
+  open: "Открытый вопрос",
+  problem: "Задача",
+  truefalse: "Верно / неверно",
+  gap: "Вставить пропуск",
+  match: "Сопоставление",
+};
+const LANG_KEYS = Object.keys(LANGS);
+
+const int = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (list) => list[int(0, list.length - 1)];
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = int(0, i);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+const round = (x) => Math.round(x * 1000) / 1000;
+const frac = (n, d) => {
+  const g = gcd(n, d);
+  return d / g === 1 ? `${n / g}` : `${n / g}/${d / g}`;
+};
+const SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+// Число в скобках, если оно отрицательное
+const par = (n) => (n < 0 ? `(−${-n})` : `${n}`);
+// «+ 5» или «− 5» для записи многочлена
+const plus = (n) => (n < 0 ? `− ${-n}` : `+ ${n}`);
+const coef = (n) => (n === 1 ? "" : n === -1 ? "−" : n < 0 ? `−${-n}` : `${n}`);
+
+// Каждый шаблон получает lv (сложность 1-3), grade (класс), t (выбор языка), f (запись числа)
+// и возвращает:
+//   s + join - короткая запись («12 + 5» и « = »), lead - что сделать; или q - текст задачи
+//   v - ответ (число или строка), u - единица, w - типичные ошибки для теста, ex - решение
+const expr = (t, s, v, w, ex) => ({ s, join: " = ", lead: t("Вычислите", "Есептеңіз", "Calculate"), v, w, ex });
+const equation = (t, s, v, w, ex) => ({ s, join: ", x = ", lead: t("Решите уравнение", "Теңдеуді шешіңіз", "Solve the equation"), v, w, ex });
+
+const CALC = [
+{ subject: "Математика", id: "addsub", grades: [1, 4], short: true, name: ["Сложение и вычитание", "Қосу және азайту", "Addition and subtraction"],
+  make({ lv, grade, t }) {
+    const max = [10, 100, 1000, 10000][Math.min(grade, 4) - 1] * (grade === 1 ? lv : 1);
+    const hi = grade === 1 ? max : Math.round((max * lv) / 3);
+    const sum = int(Math.max(4, Math.round(hi / 4)), hi), a = int(1, sum - 1), b = sum - a;
+    return pick([true, false])
+      ? expr(t, `${a} + ${b}`, sum, [sum + 1, sum - 1, sum + 10], t(`Проверка: ${sum} − ${b} = ${a}.`, `Тексеру: ${sum} − ${b} = ${a}.`, `Check: ${sum} − ${b} = ${a}.`))
+      : expr(t, `${sum} − ${a}`, b, [b + 1, b - 1, b + 10], t(`Проверка: ${b} + ${a} = ${sum}.`, `Тексеру: ${b} + ${a} = ${sum}.`, `Check: ${b} + ${a} = ${sum}.`));
+  } },
+{ subject: "Математика", id: "muldiv", grades: [2, 5], short: true, name: ["Умножение и деление", "Көбейту және бөлу", "Multiplication and division"],
+  make({ lv, grade, t }) {
+    const b = int(2, grade >= 4 && lv === 3 ? 25 : 9), a = int(2, grade <= 2 ? 3 + 2 * lv : [0, 10, 30, 99][lv]), p = a * b;
+    return pick([true, false])
+      ? expr(t, `${a} · ${b}`, p, [p + a, p - b, p + 10], t(`Проверка: ${p} : ${b} = ${a}.`, `Тексеру: ${p} : ${b} = ${a}.`, `Check: ${p} : ${b} = ${a}.`))
+      : expr(t, `${p} : ${b}`, a, [a + 1, a - 1, a + 10], t(`Проверка: ${a} · ${b} = ${p}.`, `Тексеру: ${a} · ${b} = ${p}.`, `Check: ${a} · ${b} = ${p}.`));
+  } },
+{ subject: "Математика", id: "order", grades: [3, 6], short: true, name: ["Порядок действий", "Амалдардың орындалу реті", "Order of operations"],
+  make({ lv, t }) {
+    const m = [0, 5, 9, 15][lv], b = int(2, m), c = int(2, m), a = int(2, m * 4);
+    if (lv === 1 || pick([true, false])) {
+      const v = a + b * c;
+      return expr(t, `${a} + ${b} · ${c}`, v, [(a + b) * c, v + b, v - c], t(`Сначала умножение: ${b} · ${c} = ${b * c}, затем сложение.`, `Алдымен көбейту: ${b} · ${c} = ${b * c}, содан кейін қосу.`, `Multiply first: ${b} · ${c} = ${b * c}, then add.`));
+    }
+    const d = int(1, 20), v = (a + b) * c - d;
+    return expr(t, `(${a} + ${b}) · ${c} − ${d}`, v, [a + b * c - d, v + d, v - c], t(`Сначала скобки: ${a + b}, затем умножение: ${(a + b) * c}, затем вычитание.`, `Алдымен жақша: ${a + b}, содан кейін көбейту: ${(a + b) * c}, соңында азайту.`, `Brackets first: ${a + b}, then multiply: ${(a + b) * c}, then subtract.`));
+  } },
+{ subject: "Математика", id: "shop", grades: [2, 5], name: ["Задачи на покупки", "Сатып алуға арналған есептер", "Shopping problems"],
+  make({ lv, t }) {
+    const p1 = int(4, 10 * lv + 5) * 10, n1 = int(2, 3 + 2 * lv);
+    const g = pick([["тетрадей", "дәптер", "notebooks"], ["карандашей", "қарындаш", "pencils"], ["ручек", "қалам", "pens"]]);
+    if (lv === 1) {
+      const v = p1 * n1;
+      return { q: t(`Одна вещь стоит ${p1} тенге. Купили ${n1} шт. Сколько тенге заплатили?`, `Бір зат ${p1} теңге тұрады. ${n1} дана сатып алды. Неше теңге төледі?`, `One item costs ${p1} tenge. They bought ${n1} of them. How many tenge did they pay?`), v, w: [p1 + n1, v + p1, v - p1], ex: `${p1} · ${n1} = ${v}` };
+    }
+    const cost = p1 * n1, bill = (Math.floor(cost / 1000) + 1) * 1000, v = bill - cost;
+    return { q: t(`Купили ${n1} шт. (${g[0]}) по ${p1} тенге. Дали ${bill} тенге. Сколько тенге сдачи?`, `${n1} ${g[1]} ${p1} теңгеден сатып алынды. ${bill} теңге берілді. Неше теңге қайтарым алады?`, `They bought ${n1} ${g[2]} at ${p1} tenge each and paid with ${bill} tenge. How many tenge is the change?`), v, w: [cost, v + p1, v + 100], ex: `${p1} · ${n1} = ${cost}; ${bill} − ${cost} = ${v}` };
+  } },
+{ subject: "Математика", id: "rect", grades: [3, 6], name: ["Периметр и площадь", "Периметр мен аудан", "Perimeter and area"],
+  make({ lv, t }) {
+    const b = int(2, 6 * lv), a = b + int(1, 6 * lv), P = 2 * (a + b), S = a * b;
+    const sides = t(`Стороны прямоугольника ${a} см и ${b} см.`, `Тіктөртбұрыштың қабырғалары ${a} см және ${b} см.`, `A rectangle has sides ${a} cm and ${b} cm.`);
+    const cm = t("см", "см", "cm");
+    if (lv === 3) return { q: t(`Площадь прямоугольника ${S} см², одна сторона ${a} см. Найдите периметр.`, `Тіктөртбұрыштың ауданы ${S} см², бір қабырғасы ${a} см. Периметрін табыңыз.`, `The area of a rectangle is ${S} cm² and one side is ${a} cm. Find the perimeter.`), v: P, u: cm, w: [a + b, P + 2, P - 2], ex: `${S} : ${a} = ${b}; 2 · (${a} + ${b}) = ${P}` };
+    return pick([true, false])
+      ? { q: `${sides} ${t("Найдите периметр.", "Периметрін табыңыз.", "Find the perimeter.")}`, v: P, u: cm, w: [a + b, S, P + 2], ex: `2 · (${a} + ${b}) = ${P}` }
+      : { q: `${sides} ${t("Найдите площадь.", "Ауданын табыңыз.", "Find the area.")}`, v: S, u: `${cm}²`, w: [P, S + a, S - b], ex: `${a} · ${b} = ${S}` };
+  } },
+{ subject: "Математика", id: "motion", grades: [4, 7], name: ["Задачи на движение", "Қозғалысқа арналған есептер", "Motion problems"],
+  make({ lv, t }) {
+    const h = int(2, 3 + lv), v1 = int(6, 12) * 5, km = t("км", "км", "km"), kmh = t("км/ч", "км/сағ", "km/h");
+    if (lv === 3) {
+      const v2 = v1 + int(1, 6) * 5, d = (v1 + v2) * h;
+      return { q: t(`Из двух городов навстречу друг другу выехали две машины со скоростями ${v1} км/ч и ${v2} км/ч. Расстояние между городами ${d} км. Через сколько часов они встретятся?`, `Екі қаладан бір-біріне қарама-қарсы екі көлік ${v1} км/сағ және ${v2} км/сағ жылдамдықпен шықты. Қалалардың арақашықтығы ${d} км. Олар неше сағаттан кейін кездеседі?`, `Two cars leave two towns towards each other at ${v1} km/h and ${v2} km/h. The towns are ${d} km apart. In how many hours will they meet?`), v: h, u: t("ч", "сағ", "h"), w: [h + 1, h - 1, h + 2], ex: `${v1} + ${v2} = ${v1 + v2}; ${d} : ${v1 + v2} = ${h}` };
+    }
+    const d = v1 * h;
+    return lv === 1
+      ? { q: t(`Машина ехала ${h} ч со скоростью ${v1} км/ч. Какое расстояние она проехала?`, `Көлік ${v1} км/сағ жылдамдықпен ${h} сағат жүрді. Ол қандай қашықтық жүрді?`, `A car travelled for ${h} h at ${v1} km/h. How far did it go?`), v: d, u: km, w: [v1 + h, d + v1, d - v1], ex: `${v1} · ${h} = ${d}` }
+      : { q: t(`Машина проехала ${d} км за ${h} ч. С какой скоростью она ехала?`, `Көлік ${d} км жолды ${h} сағатта жүрді. Оның жылдамдығы қандай?`, `A car travelled ${d} km in ${h} h. What was its speed?`), v: v1, u: kmh, w: [v1 + 5, v1 - 5, v1 + 10], ex: `${d} : ${h} = ${v1}` };
+  } },
+{ subject: "Математика", id: "fractions", grades: [5, 7], short: true, name: ["Обыкновенные дроби", "Жай бөлшектер", "Fractions"],
+  make({ lv, t }) {
+    const b = int(3, 5 + 2 * lv), a = int(1, b - 1), d = lv === 1 ? b : int(2, 4 + 2 * lv), c = int(1, d - 1);
+    const mul = lv === 3 && pick([true, false]);
+    const n = mul ? a * c : a * d + c * b, m = b * d;
+    const done = `${n}/${m}` === frac(n, m) ? "" : ` = ${frac(n, m)}`;
+    const w = mul ? [frac(a * d, b * c), frac(a * c, b + d), frac(a + c, m)] : [frac(a + c, b + d), frac(n + 1, m), frac(a * c, m)];
+    const ex = mul ? `(${a} · ${c})/(${b} · ${d}) = ${frac(n, m)}`
+      : b === d ? `(${a} + ${c})/${b} = ${frac(n, m)}`
+      : t(`Общий знаменатель ${m}: ${a * d}/${m} + ${c * b}/${m} = ${n}/${m}${done}.`, `Ортақ бөлім ${m}: ${a * d}/${m} + ${c * b}/${m} = ${n}/${m}${done}.`, `Common denominator ${m}: ${a * d}/${m} + ${c * b}/${m} = ${n}/${m}${done}.`);
+    return { ...expr(t, `${a}/${b} ${mul ? "·" : "+"} ${c}/${d}`, frac(n, m), w, ex), more: (k) => frac(n + k, m) };
+  } },
+{ subject: "Математика", id: "decimals", grades: [5, 7], short: true, name: ["Десятичные дроби", "Ондық бөлшектер", "Decimals"],
+  make({ lv, t, f }) {
+    if (lv === 3) {
+      const x = int(11, 99), y = int(2, 9), v = round((x * y) / 100);
+      return expr(t, `${f(x / 10)} · ${f(y / 10)}`, v, [round(v * 10), round(v + 0.1), round(v / 10)], t("Умножаем как целые числа и отделяем два знака после запятой.", "Бүтін сандардай көбейтіп, үтірден кейін екі таңба бөлеміз.", "Multiply as whole numbers, then mark off two decimal places."));
+    }
+    const k = lv === 1 ? 10 : 100, x = int(k, 9 * k + 9), y = int(5, x - 1);
+    const add = pick([true, false]), v = round((add ? x + y : x - y) / k);
+    return expr(t, `${f(x / k)} ${add ? "+" : "−"} ${f(y / k)}`, v, [round(v + 1), round(v + 1 / k), round(v + 0.1 + 1 / k)], t("Записываем запятую под запятой и считаем по разрядам.", "Үтірді үтірдің астына жазып, разряд бойынша есептейміз.", "Line up the decimal points and work place by place."));
+  } },
+{ subject: "Математика", id: "percent", grades: [5, 9], name: ["Проценты", "Пайыздар", "Percentages"],
+  make({ lv, t }) {
+    const p = lv === 1 ? pick([10, 20, 25, 50]) : int(1, 19) * 5, base = int(2, 10 * lv) * 100, part = (base * p) / 100;
+    if (lv === 1) return { q: t(`Найдите ${p}% от числа ${base}.`, `${base} санының ${p}%-ын табыңыз.`, `Find ${p}% of ${base}.`), v: part, w: [base - part, part * 2, part + 10], ex: `${base} · ${p} : 100 = ${part}` };
+    if (lv === 2) return { q: t(`Товар стоил ${base} тенге. Цену снизили на ${p}%. Сколько тенге он стоит теперь?`, `Тауар ${base} теңге тұрды. Бағасы ${p}%-ға төмендеді. Енді ол неше теңге тұрады?`, `An item cost ${base} tenge. The price was reduced by ${p}%. How many tenge does it cost now?`), v: base - part, w: [part, base + part, base - p], ex: `${base} · ${p} : 100 = ${part}; ${base} − ${part} = ${base - part}` };
+    return { q: t(`${p}% числа равны ${part}. Найдите это число.`, `Санның ${p}%-ы ${part}-ге тең. Осы санды табыңыз.`, `${p}% of a number is ${part}. Find the number.`), v: base, w: [round((part * p) / 100), base + 100, base + part], ex: `${part} : ${p} · 100 = ${base}` };
+  } },
+{ subject: "Математика", id: "signed", grades: [6, 7], short: true, signed: true, name: ["Отрицательные числа", "Теріс сандар", "Negative numbers"],
+  make({ lv, t }) {
+    const m = 10 * lv, a = -int(1, m), b = pick([-1, 1]) * int(1, lv === 3 ? 12 : m);
+    const op = pick(lv === 3 ? ["+", "−", "·"] : ["+", "−"]);
+    const v = op === "+" ? a + b : op === "−" ? a - b : a * b;
+    const ex = op === "·" ? t("Одинаковые знаки дают плюс, разные - минус.", "Бірдей таңбалар плюс береді, әртүрлісі минус.", "Equal signs give plus, different signs give minus.")
+      : op === "−" ? t(`Вычесть число - значит прибавить противоположное: ${par(a)} + ${par(-b)}.`, `Санды азайту - қарама-қарсысын қосу: ${par(a)} + ${par(-b)}.`, `Subtracting means adding the opposite: ${par(a)} + ${par(-b)}.`)
+      : t("Одинаковые знаки: складываем модули. Разные: из большего модуля вычитаем меньший и ставим знак большего.", "Таңбалары бірдей болса, модульдерін қосамыз. Әртүрлі болса, үлкен модульден кішісін азайтып, үлкенінің таңбасын қоямыз.", "Same signs: add the absolute values. Different signs: subtract the smaller one and keep the sign of the larger.");
+    return expr(t, `${par(a)} ${op} ${par(b)}`, v, [-v, op === "·" ? a + b : a * b, op === "+" ? a - b : a + b], ex);
+  } },
+{ subject: "Математика", id: "linear", grades: [6, 8], short: true, signed: true, name: ["Линейные уравнения", "Сызықтық теңдеулер", "Linear equations"],
+  make({ lv, t }) {
+    const x = lv === 1 ? int(1, 10) : pick([-1, 1]) * int(1, 12), a = int(2, 4 + 2 * lv), b = pick(lv === 1 ? [1] : [-1, 1]) * int(1, 20);
+    if (lv < 3) return equation(t, `${a}x ${plus(b)} = ${a * x + b < 0 ? `−${-(a * x + b)}` : a * x + b}`, x, [-x, x + 1, x - 2], `${a}x = ${a * x}`.replace("-", "−"));
+    const c = int(1, a - 1), d = (a - c) * x + b;
+    return equation(t, `${a}x ${plus(b)} = ${coef(c)}x ${d === 0 ? "" : plus(d)}`.trim(), x, [-x, x + 1, x - 2], `${coef(a - c)}x = ${(a - c) * x}`.replace("-", "−"));
+  } },
+{ subject: "Математика", id: "powers", grades: [7, 9], short: true, name: ["Степени и корни", "Дәрежелер мен түбірлер", "Powers and roots"],
+  make({ lv, t }) {
+    if (pick([true, false])) {
+      const r = int(2, 6 + 6 * lv);
+      return expr(t, `√${r * r}`, r, [r + 1, r - 1, r + 10], `${r}² = ${r * r}`);
+    }
+    const n = lv === 1 ? 2 : int(2, lv + 2), a = int(2, n === 2 ? 5 + 5 * lv : n === 3 ? 9 : n === 4 ? 5 : 4), v = a ** n;
+    return expr(t, `${a}${SUP[n]}`, v, [a * n, v + a, v - a], `${Array(n).fill(a).join(" · ")} = ${v}`);
+  } },
+{ subject: "Математика", id: "quadratic", grades: [8, 10], short: true, signed: true, name: ["Квадратные уравнения", "Квадрат теңдеулер", "Quadratic equations"],
+  make({ lv, t }) {
+    let p = pick(lv === 1 ? [1] : [-1, 1]) * int(1, 3 + 2 * lv), q = pick(lv === 1 ? [1] : [-1, 1]) * int(1, 3 + 2 * lv);
+    if (p === q || p === -q) q = p > 0 ? p + 1 : p - 1;
+    const a = lv === 3 ? int(2, 3) : 1, s = p + q, B = -a * s, C = a * p * q, D = B * B - 4 * a * C;
+    const show = (m, n) => [m, n].sort((i, j) => i - j).map((i) => (i < 0 ? `−${-i}` : `${i}`)).join("; ");
+    return { ...equation(t, `${coef(a)}x² ${B < 0 ? "−" : "+"} ${coef(Math.abs(B))}x ${plus(C)} = 0`, show(p, q), [show(-p, -q), show(p, q + (q === -1 ? 2 : 1)), show(p, -q)], `D = ${D}, √D = ${Math.sqrt(D)}`), more: (k) => show(p + k, q + 20 + k) };
+  } },
+{ subject: "Математика", id: "pythagoras", grades: [8, 9], name: ["Теорема Пифагора", "Пифагор теоремасы", "Pythagorean theorem"],
+  make({ lv, t }) {
+    const [x, y, z] = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]].slice(0, lv + 1)), k = int(1, 1 + 2 * lv);
+    const [a, b, c] = [x * k, y * k, z * k], cm = t("см", "см", "cm");
+    return lv === 1 || pick([true, false])
+      ? { q: t(`Катеты прямоугольного треугольника ${a} см и ${b} см. Найдите гипотенузу.`, `Тікбұрышты үшбұрыштың катеттері ${a} см және ${b} см. Гипотенузасын табыңыз.`, `The legs of a right triangle are ${a} cm and ${b} cm. Find the hypotenuse.`), v: c, u: cm, w: [a + b, c + 1, c - 1], ex: `√(${a}² + ${b}²) = √${c * c} = ${c}` }
+      : { q: t(`Гипотенуза прямоугольного треугольника ${c} см, один катет ${a} см. Найдите второй катет.`, `Тікбұрышты үшбұрыштың гипотенузасы ${c} см, бір катеті ${a} см. Екінші катетін табыңыз.`, `The hypotenuse of a right triangle is ${c} cm and one leg is ${a} cm. Find the other leg.`), v: b, u: cm, w: [c - a, b + 1, b + 2], ex: `√(${c}² − ${a}²) = √${b * b} = ${b}` };
+  } },
+{ subject: "Математика", id: "progression", grades: [9, 10], name: ["Арифметическая прогрессия", "Арифметикалық прогрессия", "Arithmetic progression"],
+  make({ lv, t }) {
+    const a = int(1, 10), d = int(2, 3 + 2 * lv), n = int(6, 10 + 5 * lv), an = a + d * (n - 1), S = ((a + an) * n) / 2;
+    const row = `${a}; ${a + d}; ${a + 2 * d}; …`;
+    return lv < 3
+      ? { q: t(`Дана арифметическая прогрессия ${row} Найдите её ${n}-й член.`, `Арифметикалық прогрессия берілген: ${row} Оның ${n}-мүшесін табыңыз.`, `An arithmetic progression is given: ${row} Find term number ${n}.`), v: an, w: [an + d, an - d, a + n], ex: `${a} + ${d} · (${n} − 1) = ${an}` }
+      : { q: t(`Дана арифметическая прогрессия ${row} Найдите сумму первых ${n} членов.`, `Арифметикалық прогрессия берілген: ${row} Алғашқы ${n} мүшесінің қосындысын табыңыз.`, `An arithmetic progression is given: ${row} Find the sum of the first ${n} terms.`), v: S, w: [an, S + an, S - a], ex: `(${a} + ${an}) · ${n} : 2 = ${S}` };
+  } },
+{ subject: "Математика", id: "logs", grades: [10, 11], short: true, name: ["Логарифмы", "Логарифмдер", "Logarithms"],
+  make({ lv, t }) {
+    const sub = (n) => String(n).replace(/\d/g, (c) => "₀₁₂₃₄₅₆₇₈₉"[c]);
+    const b = pick([2, 3, 5, 10]), max = { 2: 7, 3: 4, 5: 3, 10: 5 }[b], n = int(1, max);
+    if (lv === 1) return expr(t, `log${sub(b)} ${b ** n}`, n, [n + 1, n + 2, b], `${b}${SUP[n]} = ${b ** n}`);
+    const m = int(1, max - 1), k = lv === 3 ? int(2, 4) : 1, v = n + k * m;
+    return expr(t, `log${sub(b)} ${b ** n} + ${k > 1 ? `${k} · ` : ""}log${sub(b)} ${b ** m}`, v, [n * m * k, v + 1, v + 2], k > 1 ? `${n} + ${k} · ${m} = ${v}` : `${n} + ${m} = ${v}`);
+  } },
+{ subject: "Математика", id: "derivative", grades: [10, 11], signed: true, name: ["Производная", "Туынды", "Derivative"],
+  make({ lv, t }) {
+    const n = lv === 1 ? 2 : 3, a = int(1, 2 + lv), b = pick([-1, 1]) * int(1, 9), x = int(1, 1 + lv), v = a * n * x ** (n - 1) + b;
+    const fn = `f(x) = ${coef(a)}x${SUP[n]} ${b < 0 ? "−" : "+"} ${coef(Math.abs(b))}x`;
+    return { q: t(`${fn}. Найдите f′(${x}).`, `${fn}. f′(${x}) мәнін табыңыз.`, `${fn}. Find f′(${x}).`), v, w: [a * x ** n + b * x, v - b, v + a], ex: `f′(x) = ${a * n}x${n === 3 ? "²" : ""} ${plus(b)}` };
+  } },
+{ subject: "Физика", id: "density", grades: [7, 8], name: ["Масса и плотность", "Масса және тығыздық", "Mass and density"],
+  make({ lv, t, f }) {
+    const [ro, ru, kk, en] = pick([[7.8, "железа", "темір", "iron"], [2.7, "алюминия", "алюминий", "aluminium"], [8.9, "меди", "мыс", "copper"]]);
+    const V = int(2, 10 * lv) * 10, m = round(ro * V), unit = t("г/см³", "г/см³", "g/cm³");
+    if (lv === 1) return { q: t(`Объём бруска из ${ru} ${V} см³, плотность ${f(ro)} г/см³. Найдите массу.`, `Кесек (${kk}) көлемі ${V} см³, тығыздығы ${f(ro)} г/см³. Массасын табыңыз.`, `A block of ${en} has volume ${V} cm³ and density ${f(ro)} g/cm³. Find its mass.`), v: m, u: t("г", "г", "g"), w: [round(m / 10), round(m + 10), round(V + ro)], ex: `m = ρ · V = ${f(ro)} · ${V} = ${f(m)}` };
+    return lv === 2
+      ? { q: t(`Масса бруска ${f(m)} г, объём ${V} см³. Найдите плотность.`, `Кесектің массасы ${f(m)} г, көлемі ${V} см³. Тығыздығын табыңыз.`, `A block has mass ${f(m)} g and volume ${V} cm³. Find its density.`), v: ro, u: unit, w: [round(ro + 1), round(ro * 10), round(ro / 10)], ex: `ρ = m : V = ${f(m)} : ${V} = ${f(ro)}` }
+      : { q: t(`Масса бруска из ${ru} ${f(m)} г, плотность ${f(ro)} г/см³. Найдите объём.`, `Кесек (${kk}) массасы ${f(m)} г, тығыздығы ${f(ro)} г/см³. Көлемін табыңыз.`, `A block of ${en} has mass ${f(m)} g and density ${f(ro)} g/cm³. Find its volume.`), v: V, u: t("см³", "см³", "cm³"), w: [V + 10, V * 10, V + 5], ex: `V = m : ρ = ${f(m)} : ${f(ro)} = ${V}` };
+  } },
+{ subject: "Физика", id: "newton", grades: [7, 10], name: ["Сила и ускорение", "Күш және үдеу", "Force and acceleration"],
+  make({ lv, t }) {
+    const m = int(2, 10 * lv), a = int(2, 3 + 2 * lv), F = m * a, N = t("Н", "Н", "N");
+    if (lv === 1) return { q: t(`Тело массой ${m} кг движется с ускорением ${a} м/с². Найдите силу.`, `Массасы ${m} кг дене ${a} м/с² үдеумен қозғалады. Күшті табыңыз.`, `A body of mass ${m} kg moves with acceleration ${a} m/s². Find the force.`), v: F, u: N, w: [m + a, F + m, F + 10], ex: `F = m · a = ${m} · ${a} = ${F}` };
+    return lv === 2
+      ? { q: t(`На тело массой ${m} кг действует сила ${F} Н. Найдите ускорение.`, `Массасы ${m} кг денеге ${F} Н күш әсер етеді. Үдеуді табыңыз.`, `A force of ${F} N acts on a body of mass ${m} kg. Find the acceleration.`), v: a, u: t("м/с²", "м/с²", "m/s²"), w: [a + 1, a * 10, a + 3], ex: `a = F : m = ${F} : ${m} = ${a}` }
+      : { q: t(`Тело массой ${m} кг тянут с силой ${F + 5} Н, сила трения 5 Н. Найдите ускорение.`, `Массасы ${m} кг дене ${F + 5} Н күшпен тартылады, үйкеліс күші 5 Н. Үдеуді табыңыз.`, `A body of mass ${m} kg is pulled with a force of ${F + 5} N; friction is 5 N. Find the acceleration.`), v: a, u: t("м/с²", "м/с²", "m/s²"), w: [a + 1, a + 5, a + 2], ex: `a = (${F + 5} − 5) : ${m} = ${a}` };
+  } },
+{ subject: "Физика", id: "ohm", grades: [8, 10], name: ["Закон Ома", "Ом заңы", "Ohm's law"],
+  make({ lv, t }) {
+    const I = int(1, 3 + lv), R = int(2, 10 * lv), U = I * R, A = t("А", "А", "A"), Om = t("Ом", "Ом", "Ω"), V = t("В", "В", "V");
+    if (lv === 1) return { q: t(`Сила тока ${I} А, сопротивление ${R} Ом. Найдите напряжение.`, `Ток күші ${I} А, кедергі ${R} Ом. Кернеуді табыңыз.`, `The current is ${I} A and the resistance is ${R} Ω. Find the voltage.`), v: U, u: V, w: [I + R, U + R, U + 10], ex: `U = I · R = ${I} · ${R} = ${U}` };
+    if (lv === 2) return { q: t(`Напряжение ${U} В, сила тока ${I} А. Найдите сопротивление.`, `Кернеу ${U} В, ток күші ${I} А. Кедергіні табыңыз.`, `The voltage is ${U} V and the current is ${I} A. Find the resistance.`), v: R, u: Om, w: [R + 1, R * 2, R + 10], ex: `R = U : I = ${U} : ${I} = ${R}` };
+    const R1 = int(1, R - 1), R2 = R - R1;
+    return { q: t(`Резисторы ${R1} Ом и ${R2} Ом соединены последовательно, напряжение ${U} В. Найдите силу тока.`, `${R1} Ом және ${R2} Ом резисторлар тізбектей жалғанған, кернеу ${U} В. Ток күшін табыңыз.`, `Resistors of ${R1} Ω and ${R2} Ω are connected in series to ${U} V. Find the current.`), v: I, u: A, w: [I + 1, I + 2, I * 10], ex: `R = ${R1} + ${R2} = ${R}; I = ${U} : ${R} = ${I}` };
+  } },
+{ subject: "Химия", id: "moles", grades: [8, 10], name: ["Количество вещества", "Зат мөлшері", "Amount of substance"],
+  make({ lv, t, f }) {
+    const [s, M] = pick([["H₂O", 18], ["CO₂", 44], ["O₂", 32], ["CaCO₃", 100], ["NaOH", 40], ["CH₄", 16]]), n = lv === 1 ? int(1, 5) : int(1, 10 * lv) / 2, m = M * n;
+    const given = t(`M = ${M} г/моль`, `M = ${M} г/моль`, `M = ${M} g/mol`);
+    return pick([true, false])
+      ? { q: t(`Найдите массу ${f(n)} моль ${s} (${given}).`, `${f(n)} моль ${s} затының массасын табыңыз (${given}).`, `Find the mass of ${f(n)} mol of ${s} (${given}).`), v: m, u: t("г", "г", "g"), w: [round(M + n), m + M, m + 10], ex: `m = n · M = ${f(n)} · ${M} = ${f(m)}` }
+      : { q: t(`Сколько моль в ${f(m)} г ${s} (${given})?`, `${f(m)} г ${s} затында неше моль бар (${given})?`, `How many moles are there in ${f(m)} g of ${s} (${given})?`), v: n, u: t("моль", "моль", "mol"), w: [n + 1, n * 10, n + 0.5], ex: `n = m : M = ${f(m)} : ${M} = ${f(n)}` };
+  } },
+{ subject: "Информатика", id: "binary", grades: [6, 9], name: ["Двоичная система счисления", "Екілік санау жүйесі", "Binary numbers"],
+  make({ lv, t }) {
+    const n = int([0, 2, 8, 32][lv], [0, 15, 63, 255][lv]), b = n.toString(2), powers = [...b].map((c, i) => (c === "1" ? 2 ** (b.length - 1 - i) : 0)).filter(Boolean).join(" + ");
+    return pick([true, false])
+      ? { q: t(`Переведите двоичное число ${b} в десятичную систему.`, `${b} екілік санын ондық жүйеге ауыстырыңыз.`, `Convert the binary number ${b} to decimal.`), v: n, w: [n + 1, n - 1, n + 2], ex: `${powers} = ${n}` }
+      : { q: t(`Переведите десятичное число ${n} в двоичную систему.`, `${n} ондық санын екілік жүйеге ауыстырыңыз.`, `Convert the decimal number ${n} to binary.`), v: b, w: [n + 1, n - 1, n + 2].map((x) => x.toString(2)), ex: `${n} = ${powers}`, more: (k) => (n + 2 + k).toString(2) };
+  } },
+{ subject: "Английский язык", id: "irregular", grades: [4, 11], short: true, only: "en", name: ["Неправильные глаголы: Past Simple", "Past Simple", "Irregular verbs: Past Simple"],
+  make() {
+    const verbs = { go: "went", see: "saw", take: "took", write: "wrote", buy: "bought", come: "came", eat: "ate", give: "gave", have: "had", make: "made", drink: "drank", run: "ran", speak: "spoke", think: "thought", bring: "brought", know: "knew", find: "found", begin: "began", swim: "swam", teach: "taught", catch: "caught", break: "broke", drive: "drove", fly: "flew" };
+    const verb = pick(Object.keys(verbs)), others = shuffle(Object.values(verbs).filter((x) => x !== verbs[verb]));
+    return { s: verb, join: " → ", lead: "Write the Past Simple form", v: verbs[verb], w: [`${verb}${verb.endsWith("e") ? "d" : "ed"}`, others[0], others[1]], ex: "", more: (k) => others[1 + k] };
+  } },
+];
+
+for (const topic of BANK) {
+  topic.pairs = [];
+  topic.questions = [];
+  for (const line of topic.rows.trim().split("\n")) {
+    const c = line.replace("?", line.startsWith("?") ? "" : "?").split("|");
+    (line.startsWith("?") ? topic.questions : topic.pairs).push({ a: c.slice(0, 3), b: c.slice(3, 6) });
+  }
+}
+const TOPICS = [...CALC, ...BANK];
+
+function typesOf(topic) {
+  if (topic.make) return ["test", "problem", "truefalse", "gap", ...(topic.short ? ["match"] : [])];
+  return ["test", "open", "truefalse", "gap", "match"];
+}
+
+const matchText = (lead, pairs) => {
+  const right = shuffle(pairs.map((_, i) => i));
+  return {
+    question: [lead, ...pairs.map((p, i) => `${i + 1}. ${p[0]}`), "", ...right.map((r, i) => `${"ABCD"[i]}. ${pairs[r][1]}`)].join("\n"),
+    answer: pairs.map((_, i) => `${i + 1}-${"ABCD"[right.indexOf(i)]}`).join(", "),
+  };
+};
+
+function calcTask(topic, type, { lang, level, grade }) {
+  const li = LANG_KEYS.indexOf(lang), words = LANGS[lang];
+  const t = (...x) => x[li];
+  const f = (n) => (typeof n === "string" ? n : String(round(n)).replace("-", "−").replace(".", lang === "en" ? "." : ","));
+  // Класс вне диапазона темы не должен ломать подбор чисел
+  const g = Math.min(Math.max(grade, topic.grades[0]), topic.grades[1]);
+  const make = () => {
+    const x = topic.make({ lv: level, grade: g, t, f });
+    const show = (v) => (x.u ? `${f(v)} ${x.u}` : f(v));
+    return { ...x, show, a: show(x.v) };
+  };
+  // Ошибочные ответы для теста: сначала типичные ошибки, затем соседние числа
+  const wrong = (x, n) => {
+    const out = new Set();
+    const add = (v) => {
+      if (typeof v === "number" && v < 0 && !topic.signed) return;
+      if (x.show(v) !== x.a) out.add(x.show(v));
+    };
+    x.w.forEach(add);
+    for (let k = 1; out.size < n; k++) add(x.more ? x.more(k) : round(x.v + k * (Number.isInteger(x.v) ? 1 : 0.1)));
+    return [...out].slice(0, n);
+  };
+  if (type === "match") {
+    const items = [];
+    for (let i = 0; items.length < 4 && i < 200; i++) {
+      const x = make();
+      if (!items.some((y) => y.a === x.a || y.s === x.s)) items.push(x);
+    }
+    if (items.length < 4) return null;
+    return { type, options: [], explain: "", ...matchText(t("Соедините задание с ответом.", "Тапсырманы жауабымен сәйкестендіріңіз.", "Match each item with its answer."), items.map((x) => [x.s, x.a])) };
+  }
+  const x = make();
+  const base = { type, options: [], explain: x.ex, answer: x.a };
+  const full = x.q ?? `${x.lead}: ${x.s}`;
+  if (type === "problem") return { ...base, question: full };
+  if (type === "test") return { ...base, question: full, options: shuffle([x.a, ...wrong(x, 3)]) };
+  if (type === "gap") return { ...base, question: x.q ? `${x.q}\n${words.answer}: ________` : `${x.s}${x.join}________` };
+  const ok = pick([true, false]), shown = ok ? x.a : wrong(x, 1)[0];
+  return {
+    ...base,
+    question: x.q ? `${x.q}\n${words.answer}: ${shown}` : `${x.s}${x.join}${shown}`,
+    options: [words.yes, words.no],
+    answer: ok ? words.yes : words.no,
+    explain: [ok ? "" : `${t("Правильно", "Дұрысы", "Correct")}: ${x.a}`, x.ex].filter(Boolean).join(". "),
+  };
+}
+
+function bankTask(topic, type, { lang, used }) {
+  const li = LANG_KEYS.indexOf(lang), words = LANGS[lang];
+  const t = (...x) => x[li];
+  const pairs = topic.pairs.map((p) => [p.a[li], p.b[li]]);
+  // Берём термин, который встречался реже остальных
+  const least = Math.min(...pairs.map((p) => used.get(p[0]) ?? 0));
+  const p = pick(pairs.filter((x) => (used.get(x[0]) ?? 0) === least));
+  const mark = (x) => used.set(x[0], (used.get(x[0]) ?? 0) + 1);
+  const base = { type, options: [], explain: "" };
+  if (type === "match") {
+    return { ...base, ...matchText(t("Соедините пары.", "Жұптарды сәйкестендіріңіз.", "Match the pairs."), shuffle(pairs).slice(0, 4)) };
+  }
+  if (type === "open") {
+    const q = pick(topic.questions);
+    return { ...base, question: q.a[li], answer: q.b[li] };
+  }
+  mark(p);
+  const full = `${p[0]} - ${p[1]}`;
+  if (type === "gap") return { ...base, question: `________ - ${p[1]}.`, answer: p[0] };
+  if (type === "test") {
+    const others = shuffle(pairs.filter((x) => x !== p)).slice(0, 3).map((x) => x[0]);
+    return { ...base, question: t(`Что подходит к описанию: «${p[1]}»?`, `Сипаттамаға не сәйкес келеді: «${p[1]}»?`, `What matches this description: "${p[1]}"?`), options: shuffle([p[0], ...others]), answer: p[0], explain: "" };
+  }
+  const ok = pick([true, false]);
+  const shown = ok ? p[1] : pick(pairs.filter((x) => x !== p))[1];
+  return { ...base, question: `${p[0]} - ${shown}.`, options: [words.yes, words.no], answer: ok ? words.yes : words.no, explain: ok ? "" : `${t("Правильно", "Дұрысы", "Correct")}: ${full}.` };
+}
+
+// Возвращает до count разных заданий. Меньше, если в теме закончились варианты.
+function createTasks({ topicId, types, count, level, lang, grade, avoid = [] }) {
+  const topic = TOPICS.find((x) => x.id === topicId);
+  const seen = new Set(avoid);
+  const used = new Map();
+  let queue = shuffle(types.filter((x) => typesOf(topic).includes(x)));
+  const tasks = [];
+  while (tasks.length < count && queue.length) {
+    const type = queue.shift();
+    const lv = level || Math.min(3, 1 + Math.floor((tasks.length * 3) / count));
+    for (let i = 0; i < 60; i++) {
+      const task = topic.make ? calcTask(topic, type, { lang: topic.only ?? lang, level: lv, grade }) : bankTask(topic, type, { lang, used });
+      if (!task || seen.has(task.question)) continue;
+      seen.add(task.question);
+      tasks.push(task);
+      queue.push(type); // этот тип ещё не исчерпан
+      break;
+    }
+  }
+  return tasks;
+}
+
+const STORE = "teacher-helper-free-v1";
+const LEVELS = { 1: "лёгкая", 2: "средняя", 3: "сложная", 0: "смешанная" };
+const MAX_COUNT = 20;
+const FIELDS = ["subject", "grade", "topic", "count", "level", "lang"];
+const $ = (id) => document.getElementById(id);
+
+function el(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function button(text, onclick) {
+  const b = el("button", null, text);
+  b.type = "button";
+  b.onclick = () => onclick(b);
+  return b;
+}
+
+let set = null; // { params, tasks }
+let showAnswers = true;
+
+$("subject").append(...[...new Set(TOPICS.map((t) => t.subject))].map((s) => new Option(s, s)));
+$("grade").append(...Array.from({ length: 11 }, (_, i) => new Option(`${i + 1} класс`, i + 1)));
+$("level").append(...Object.entries(LEVELS).sort((a, b) => (a[0] || 9) - (b[0] || 9)).map(([k, n]) => new Option(n, k)));
+$("lang").append(...LANG_KEYS.map((k) => new Option(LANGS[k].name, k)));
+for (const [key, name] of Object.entries(TYPES)) {
+  const label = el("label");
+  const box = el("input");
+  box.type = "checkbox";
+  box.value = key;
+  box.checked = ["test", "open", "problem"].includes(key);
+  label.append(box, name);
+  $("types").append(label);
+}
+const boxes = [...$("types").querySelectorAll("input")];
+const topicOf = (id) => TOPICS.find((t) => t.id === id);
+
+// Темы выбранного класса идут первыми, остальные темы предмета - отдельной группой ниже
+function fillTopics(wanted) {
+  const grade = Number($("grade").value);
+  const all = TOPICS.filter((t) => t.subject === $("subject").value);
+  const fits = (t) => t.grades[0] <= grade && grade <= t.grades[1];
+  const group = (name, list) => {
+    const g = document.createElement("optgroup");
+    g.label = name;
+    g.append(...list.map((t) => new Option(`${t.name[0]} (${t.grades.join("-")} кл.)`, t.id)));
+    return g;
+  };
+  const near = all.filter(fits), far = all.filter((t) => !fits(t));
+  $("topic").replaceChildren(
+    ...(near.length ? [group(`Для ${grade} класса`, near)] : []),
+    ...(far.length ? [group("Другие классы", far)] : []),
+  );
+  if (all.some((t) => t.id === wanted)) $("topic").value = wanted;
+  updateTopic();
+}
+
+function updateTopic() {
+  const topic = topicOf($("topic").value);
+  const allowed = typesOf(topic);
+  for (const b of boxes) b.disabled = !allowed.includes(b.value);
+  $("level").disabled = !topic.make || !!topic.only;
+  $("lang").disabled = !!topic.only;
+  $("hint").textContent = topic.only
+    ? "Задания в этой теме на английском. Сложность не меняется."
+    : topic.make
+      ? "Числа каждый раз новые, ответы сайт считает сам."
+      : "Задания из готового банка. Сложность здесь не меняется.";
+}
+
+function readForm() {
+  const f = Object.fromEntries(FIELDS.map((id) => [id, $(id).value]));
+  f.types = boxes.filter((b) => b.checked).map((b) => b.value);
+  return f;
+}
+function save() {
+  try {
+    localStorage.setItem(STORE, JSON.stringify({ form: readForm(), set, showAnswers }));
+  } catch {
+    // Браузер запретил хранение: сайт работает, но не помнит задания.
+  }
+}
+function restore() {
+  $("grade").value = 6;
+  $("level").value = 2;
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE));
+    if (s) {
+      for (const id of FIELDS) if (id !== "topic") $(id).value = s.form[id];
+      for (const b of boxes) b.checked = s.form.types.includes(b.value);
+      fillTopics(s.form.topic);
+      if (topicOf(s.set?.params.topicId) && Array.isArray(s.set.tasks)) set = s.set;
+      showAnswers = s.showAnswers;
+      return;
+    }
+  } catch {
+    // Повреждённая запись: начинаем с чистой формы.
+  }
+  fillTopics();
+}
+
+const say = (text) => ($("msg").textContent = text);
+const title = () => topicOf(set.params.topicId).name[LANG_KEYS.indexOf(set.params.lang)];
+
+function render() {
+  const sheet = $("sheet");
+  if (!set) return sheet.replaceChildren(el("p", "load", "Выберите предмет и тему, затем нажмите «Создать задания»."));
+  const { topicId, grade, level, lang } = set.params;
+  const topic = topicOf(topicId), words = LANGS[lang];
+
+  const box = el("input");
+  box.type = "checkbox";
+  box.checked = showAnswers;
+  box.onchange = () => {
+    showAnswers = box.checked;
+    list.classList.toggle("hide", !showAnswers);
+    save();
+  };
+  const label = el("label");
+  label.append(box, "Показывать ответы");
+  const tools = el("div", "tools");
+  tools.append(label, button("Копировать для учеников", (b) => copy(false, b)), button("Копировать с ответами", (b) => copy(true, b)));
+  const top = el("div", "top");
+  top.append(el("h2", null, title()), tools);
+  const meta = el("p", "meta", [topic.subject, `${grade} класс`, topic.make && !topic.only && LEVELS[level]].filter(Boolean).join(" · "));
+
+  const list = el("ol", showAnswers ? "tasks" : "tasks hide");
+  list.append(...set.tasks.map((t) => {
+    const li = el("li");
+    li.append(el("span", "kind", TYPES[t.type]), el("p", "q", t.question));
+    if (t.type === "test") {
+      const options = el("ol", "opts");
+      options.append(...t.options.map((o) => el("li", null, o)));
+      li.append(options);
+    }
+    const answer = el("div", "ans");
+    answer.append(el("b", null, `${words.answer}: `), t.answer);
+    if (t.explain) answer.append(el("p", null, t.explain));
+    const actions = el("div", "act");
+    actions.append(
+      button("Заменить", () => replaceTask(t)),
+      button("Удалить", () => change(set.tasks.filter((x) => x !== t))),
+    );
+    li.append(answer, actions);
+    return li;
+  }));
+  sheet.replaceChildren(top, meta, list);
+  if (!set.tasks.length) sheet.append(el("p", "note", "Все задания удалены. Создайте новые."));
+}
+
+function change(tasks) {
+  set = { ...set, tasks };
+  save();
+  render();
+}
+
+function replaceTask(old) {
+  const avoid = set.tasks.map((t) => t.question);
+  const [task] = createTasks({ ...set.params, types: [old.type], count: 1, avoid });
+  say(task ? "" : "В этой теме больше нет других заданий такого типа.");
+  if (task) change(set.tasks.map((t) => (t === old ? task : t)));
+}
+
+function asText(withAnswers) {
+  const words = LANGS[set.params.lang];
+  const lines = [title(), ""];
+  set.tasks.forEach((t, i) => {
+    lines.push(`${i + 1}. ${t.question}`);
+    if (t.type === "test") t.options.forEach((o, j) => lines.push(`   ${"ABCD"[j]}) ${o}`));
+    if (t.type === "truefalse") lines.push(`   ${t.options.join(" / ")}`);
+    if (withAnswers) {
+      lines.push(`   ${words.answer}: ${t.answer}`);
+      if (t.explain) lines.push(`   ${words.explain}: ${t.explain}`);
+    }
+    lines.push("");
+  });
+  return lines.join("\n");
+}
+
+async function copy(withAnswers, btn) {
+  const old = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(asText(withAnswers));
+    btn.textContent = "Скопировано";
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = old;
+      btn.disabled = false;
+    }, 1500);
+  } catch {
+    say("Не получилось скопировать. Выделите текст и скопируйте вручную.");
+  }
+}
+
+$("f").addEventListener("submit", (event) => {
+  event.preventDefault();
+  say("");
+  const f = readForm();
+  const topic = topicOf(f.topic);
+  const types = f.types.filter((x) => typesOf(topic).includes(x));
+  const count = Number(f.count);
+  if (!types.length) return say("Выберите хотя бы один доступный тип заданий.");
+  if (!Number.isInteger(count) || count < 1 || count > MAX_COUNT) {
+    say(`Число заданий должно быть от 1 до ${MAX_COUNT}.`);
+    return $("count").focus();
+  }
+  const params = { topicId: f.topic, lang: topic.only ?? f.lang, grade: Number(f.grade), level: Number(f.level) };
+  set = { params, tasks: createTasks({ ...params, types, count }) };
+  if (set.tasks.length < count) say(`Получилось заданий: ${set.tasks.length} из ${count}. Больше разных заданий нет, добавьте другие типы.`);
+  save();
+  render();
+  $("sheet").scrollIntoView({ block: "nearest" });
+});
+$("subject").addEventListener("change", () => fillTopics($("topic").value));
+$("grade").addEventListener("change", () => fillTopics($("topic").value));
+$("topic").addEventListener("change", updateTopic);
+$("f").addEventListener("change", save);
+
+restore();
+render();
+}</script>
+</body>
+</html>
